@@ -8,7 +8,7 @@ import { SCENES } from './scenes.js';
 import { STORIES } from './story.js';
 const out = document.getElementById('out'); const g = out.getContext('2d');
 let S;
-window.init = async (name) => { await loadAssets(); S = await (SCENES[name] || STORIES[name])(); return S.dur; };
+window.init = async (name) => { if (name.endsWith('_nv')) { window.NOCAP = true; name = name.slice(0, -3); } await loadAssets(); S = await (SCENES[name] || STORIES[name])(); return S.dur; };
 window.timeline = () => S.timeline ? S.timeline() : null;
 window.frame = (t) => {
   const fx = S.update(t) || {};

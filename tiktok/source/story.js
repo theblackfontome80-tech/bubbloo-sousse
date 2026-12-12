@@ -84,7 +84,7 @@ async function story(name, build) {
   return {
     dur, world: w,
     update(tt) { const b = find(tt); const lt = tt - b.t0; const u = lt / b.d; w.update(tt); S.reset && S.reset(tt); return b.shot({ t: tt, lt, u, b, w }) || {}; },
-    hud(g, tt) { const b = find(tt); const lt = tt - b.t0; vignette(g, .6); if (S.hud) S.hud(g, tt, b, lt); const bb = { ...b, t0: b.vt }; voiceCaption(g, bb, tt); if (b.hud) b.hud(g, { t: tt, lt, u: lt / b.d, b }); if (b.i === n - 1) subscribe(g, lt); const fo = clamp01((tt - (dur - .5)) / .5); flash(g, fo, '0,0,0'); },
+    hud(g, tt) { const b = find(tt); const lt = tt - b.t0; vignette(g, .6); if (S.hud) S.hud(g, tt, b, lt); const bb = { ...b, t0: b.vt }; if (!window.NOCAP) voiceCaption(g, bb, tt); if (b.hud) b.hud(g, { t: tt, lt, u: lt / b.d, b }); if (b.i === n - 1) subscribe(g, lt); const fo = clamp01((tt - (dur - .5)) / .5); flash(g, fo, '0,0,0'); },
     timeline() { return { dur, voice: B.map(b => [b.vt + .15, `voice/${name}_${b.i}.wav`]), sfx: B.flatMap(b => (b.sfx || []).map(([x, nm, gn]) => [b.t0 + (typeof x === 'string' ? parseFloat(x.slice(1)) * b.d : x), nm, gn ?? 1])), music: B.map((b, i) => [b.t0, b.mus]).filter((m, i, a) => i === 0 || m[1] !== a[i - 1][1]) }; }
   };
 }

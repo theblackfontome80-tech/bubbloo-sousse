@@ -73,11 +73,11 @@ def yawn():
     return lpf(x, 1200) * np.sin(np.pi * t / 1.4) * .25
 SFX.update({'snore': snore, 'steps': steps, 'oof': oof, 'yawn': yawn})
 
-def run(name):
+def run(name, novoice=False):
     tl = json.load(open(f'out/{name}_tl.json')); D = tl['dur']; m = Mix(D); voice = np.zeros(m.n)
     for t, f in tl['voice']:
         v = load_wav(f); i = int(t * SR); k = min(len(v), m.n - i); voice[i:i + k] += v[:k]
-    voice = reverb(voice) * 1.0
+    voice = reverb(voice) * (0 if novoice else 1.0)
     segs = tl['music'] + [[D, 'end']]
     for (t0, st), (t1, _) in zip(segs, segs[1:]):
         if st == 'amb': amb(m, t0, t1)
@@ -95,9 +95,10 @@ def run(name):
     fo = int(.6 * SR); x[-fo:] *= np.linspace(1, 0, fo)
     x = np.tanh(x * 1.05); x = x / np.max(np.abs(x)) * .95
     st = np.stack([x, x], 1)
-    with wave.open(f'out/{name}.wav', 'wb') as w:
+    with wave.open(f'out/{name}{"_nv" if novoice else ""}.wav', 'wb') as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype(np.int16).tobytes())
     print(name, 'ok', round(D, 1))
 
 if __name__ == '__main__':
-    for n in sys.argv[1:]: run(n)
+    nv = '--nv' in sys.argv
+    for n in [a for a in sys.argv[1:] if not a.startswith('--')]: run(n, nv)
