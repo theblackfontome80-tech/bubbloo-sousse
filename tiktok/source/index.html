@@ -5,9 +5,11 @@
 <script type="module">
 import { W, H, loadAssets } from './engine.js';
 import { SCENES } from './scenes.js';
+import { STORIES } from './story.js';
 const out = document.getElementById('out'); const g = out.getContext('2d');
 let S;
-window.init = async (name) => { await loadAssets(); S = SCENES[name](); return S.dur; };
+window.init = async (name) => { await loadAssets(); S = await (SCENES[name] || STORIES[name])(); return S.dur; };
+window.timeline = () => S.timeline ? S.timeline() : null;
 window.frame = (t) => {
   const fx = S.update(t) || {};
   S.world.render();

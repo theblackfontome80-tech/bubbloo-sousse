@@ -328,3 +328,33 @@ function v5() {
 }
 
 export const SCENES = { v1, v2, v3, v4, v5 };
+
+// =============== avatar preview ===============
+export function makeMe() {
+  const c = new Char({ skin: '#D9A47C', shirt: '#E9E5DC', pants: '#2b2f3a', hair: '#2a1a12', shoes: '#f4f4f4', face: 'happy', logo: false });
+  const hairM = new THREE.MeshLambertMaterial({ color: '#2a1a12' }), hairM2 = new THREE.MeshLambertMaterial({ color: '#3a2618' });
+  const r = rng(9);
+  for (let i = 0; i < 70; i++) {
+    const a = r() * Math.PI * 2, top = r();
+    let x, y, z;
+    if (top < .55) { x = (r() - .5) * 1.6; z = (r() - .5) * 1.6; y = 1.45 + r() * .35; }
+    else { x = Math.cos(a) * .78; z = Math.sin(a) * .78; y = .9 + r() * .7; if (z > .4 && y < 1.25) continue; }
+    const s = .26 + r() * .18; const m = mesh(new THREE.BoxGeometry(s, s, s), r() > .5 ? hairM : hairM2, x, y, z, c.head); m.rotation.set(r() * 3, r() * 3, r() * 3);
+  }
+  for (let i = 0; i < 9; i++) { const s = .24 + r() * .12; const m = mesh(new THREE.BoxGeometry(s, s, s), hairM, -.55 + i * .14, 1.32 + r() * .1, .62 + r() * .08, c.head); m.rotation.set(r(), r(), r()); }
+  const earM = new THREE.MeshLambertMaterial({ color: '#111' });
+  for (const x of [-.55, .5]) { const e = mesh(new THREE.CylinderGeometry(.32, .32, .12, 16), earM, x, 1.85, .1, c.head); e.rotation.x = Math.PI / 2; }
+  const scarfTex = canvasTex(128, 512, (g) => { g.fillStyle = '#1c2238'; g.fillRect(0, 0, 128, 512); g.strokeStyle = '#E9E5DC'; g.lineWidth = 14; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(64, 60 + i * 120, 34, .3, 5.5); g.stroke(); } });
+  const sm = new THREE.MeshLambertMaterial({ map: scarfTex });
+  mesh(new THREE.BoxGeometry(2.15, .45, 1.15), sm, 0, 3.85, 0, c.body);
+  mesh(new THREE.BoxGeometry(.6, 1.9, .2), sm, .45, 2.95, .6, c.body);
+  return c;
+}
+function avatar() {
+  const w = new World(); const s = w.scene; s.background = new THREE.Color('#1b1f4a');
+  s.add(new THREE.HemisphereLight('#fff', '#556', 1.8)); const d = new THREE.DirectionalLight('#fff', 1.6); d.position.set(5, 10, 12); s.add(d);
+  const me = makeMe(); s.add(me.g); me.g.rotation.y = -.35;
+  const me2 = makeMe(); s.add(me2.g); me2.g.position.set(0, 0, 0); me2.g.visible = false;
+  return { dur: 1, world: w, update(t) { w.look([0, 5.6, 9], [0, 4.4, 0], 40); return {}; }, hud(g, t) { caption(g, 'Ton avatar ?', t, -1, { y: 300 }); } };
+}
+SCENES.avatar = avatar;

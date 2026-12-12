@@ -104,6 +104,8 @@ export class Char {
   holdPose(u = 1) { this.armR.rotation.x = lerp(this.armR.rotation.x, -1.25, u); this.armR.rotation.z = lerp(0, .25, u); }
   sipPose(u) { this.armR.rotation.x = lerp(-1.25, -2.35, u); this.armR.rotation.z = lerp(.25, .62, u); this.head.rotation.x = lerp(0, -.12, u); }
   sit() { this.legL.rotation.x = this.legR.rotation.x = -Math.PI / 2; this.body.position.y = -.2; }
+  dance2(t) { const s = Math.sin(t * 11), c = Math.cos(t * 5.5); this.armL.rotation.z = -1.2 - s * 1.1; this.armR.rotation.z = 1.2 - s * 1.1; this.armL.rotation.x = c * .8; this.armR.rotation.x = -c * .8; this.legL.rotation.x = Math.max(0, s) * -1.1; this.legR.rotation.x = Math.max(0, -s) * -1.1; this.body.position.y = Math.abs(s) * .7; this.body.rotation.z = c * .25; this.head.rotation.z = -c * .3; }
+  headphones() { const m = lam('#f2f2f2'), n = lam('#7c5cff'); this.hp = new THREE.Group(); mesh(box(1.6, .2, .3), m, 0, 1.6, 0, this.hp); mesh(box(.25, .8, .7), n, -.75, .75, 0, this.hp); mesh(box(.25, .8, .7), n, .75, .75, 0, this.hp); this.head.add(this.hp); return this.hp; }
   dance(t, k = 1) { const s = Math.sin(t * 8 * k); this.armL.rotation.z = -1.8 - s * .5; this.armR.rotation.z = 1.8 + s * .5; this.body.position.y = Math.abs(s) * .5; this.body.rotation.y = Math.sin(t * 4 * k) * .4; this.legL.rotation.z = -.2; this.legR.rotation.z = .2; }
 }
 
@@ -139,10 +141,12 @@ export function makePalm(seed = 1) {
 export function makeLamp() {
   const g = new THREE.Group(); const m = lam('#2a2f44');
   mesh(box(.35, 9, .35), m, 0, 4.5, 0, g); mesh(box(2.4, .3, .3), m, 1.1, 9, 0, g);
-  mesh(box(.9, .35, .6), basic('#FFE1A0'), 2.1, 8.75, 0, g);
+  mesh(box(.9, .35, .6), basic('#FFE1A0').clone(), 2.1, 8.75, 0, g);
   const gl = glowSprite('255,214,140', 7, .9); gl.position.set(2.1, 8.6, 0); g.add(gl);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(4.5, 28), new THREE.MeshBasicMaterial({ map: glowTex('255,200,120'), transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(2.1, .33, 0); g.add(pool);
+  g.userData = { gl, pool, bulb: g.children[2] };
+  g.setOn = (k) => { g.userData.gl.material.opacity = .9 * k; g.userData.pool.material.opacity = .5 * k; g.userData.bulb.material.color.setScalar(.15 + .85 * k); };
   return g;
 }
 
@@ -244,20 +248,21 @@ export class World {
     this.zzz = []; this.updaters = [];
     this.scene.add(this.camera); this.fill = new THREE.PointLight('#ffe2c0', 0, 40, 1); this.fill.position.set(0, 1, 2); this.camera.add(this.fill);
   }
-  night({ fog = 0.006, top = '#050824', mid = '#1a1f5c', bot = '#3b2f6e', stars = true, moon = true } = {}) {
+  night({ fog = 0.006, top = '#050824', mid = '#1a1f5c', bot = '#3b2f6e', stars = true, moon = true, amb = 1.1, sunI = 1.1 } = {}) {
     const s = this.scene;
     s.fog = new THREE.FogExp2(mid, fog);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(16, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(.42, mid); gr.addColorStop(.5, bot); gr.addColorStop(1, '#0b0d1c'); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); }) }));
-    s.add(sky);
+    s.add(sky); this.sky = sky;
     if (stars) { const r = rng(7), p = []; for (let i = 0; i < 1400; i++) { const a = r() * Math.PI * 2, e = .08 + r() * 1.4; p.push(Math.cos(a) * Math.cos(e) * 500, Math.sin(e) * 500, Math.sin(a) * Math.cos(e) * 500); } const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); s.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#fff', size: 2.2, sizeAttenuation: false, fog: false }))); }
-    if (moon) { const m = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 12), new THREE.MeshBasicMaterial({ color: '#FFF4D2', fog: false })); m.position.set(-120, 210, -420); s.add(m); const h = glowSprite('255,240,200', 140, .6); h.material.fog = false; h.position.copy(m.position); s.add(h); this.moon = m; }
-    s.add(new THREE.HemisphereLight('#7f8cff', '#2a1f3a', 1.1));
-    const dl = new THREE.DirectionalLight('#b4c2ff', 1.1); dl.position.set(-60, 120, 40); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
+    if (moon) { const m = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 12), new THREE.MeshBasicMaterial({ color: '#FFF4D2', fog: false })); m.position.set(-120, 210, -420); s.add(m); const h = glowSprite('255,240,200', 140, .6); h.material.fog = false; h.position.copy(m.position); s.add(h); this.moon = m; this.halo = h; }
+    this.hemi = new THREE.HemisphereLight('#7f8cff', '#2a1f3a', amb); s.add(this.hemi);
+    const dl = new THREE.DirectionalLight('#b4c2ff', sunI); dl.position.set(-60, 120, 40); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
     const sc = dl.shadow.camera; sc.left = -90; sc.right = 90; sc.top = 90; sc.bottom = -90; sc.far = 400; dl.shadow.bias = -.0005;
     s.add(dl); s.add(dl.target); this.sun = dl;
   }
   ground(size = 800) { mats(); const g = new THREE.Mesh(new THREE.PlaneGeometry(size, size), M.ground); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; this.scene.add(g); }
-  street({ len = 140, partyZ = null, lit = -1, shopZ = -150, seed = 3, zzz = true } = {}) {
+  street({ len = 140, partyZ = null, lit = -1, shopZ = -150, seed = 3, zzz = true, shop = true, litFrac = 0 } = {}) {
+    this.lamps = []; this.litWins = [];
     mats(); const s = this.scene; const r = rng(seed);
     const road = mesh(box(12, .2, len + 40), M.road, 0, .1, -len / 2 - 10, s);
     for (let z = 0; z > -len - 20; z -= 6) mesh(box(.35, .22, 3), M.line, 0, .12, z, s);
@@ -270,13 +275,14 @@ export class World {
         const isParty = partyZ !== null && side === -1 && !this.party && Math.abs(z - w / 2 - partyZ) < w / 2 + 1, isLit = idx === lit;
         const hs = makeHouse({ w, d, h, seed: idx * 13 + seed, party: isParty, lit: isLit ? 'one' : false, dome: r() > .75 });
         hs.position.set(side * (11 + d / 2), 0, z - w / 2); hs.rotation.y = -side * Math.PI / 2; s.add(hs);
+        if (litFrac) hs.userData.wins.forEach(wn => { if (r() < litFrac && wn.material === M.winDark) { wn.material = basic('#FFD27A'); wn.userData.off = r(); this.litWins.push(wn); } });
         hs.userData.idx = idx; hs.userData.side = side; this.houses.push(hs); if (isParty) this.party = hs;
         if (zzz && !isParty && !isLit) { const wp = new THREE.Vector3(0, h + 1, d / 2 + .5).applyMatrix4(hs.matrixWorld.compose(hs.position, hs.quaternion, hs.scale)); this.zzz.push(makeZzz(s, wp, idx)); }
         z -= w + 1.5 + Math.floor(r() * 2); idx++;
       }
     }
-    let pz = 4; let k = 0; while (pz > -len) { for (const x of [-9.3, 9.3]) { if (pz < -118) continue; if (k % 2 === 0) { const p = makePalm(k * 7 + (x > 0 ? 1 : 2)); p.position.set(x, .5, pz); s.add(p); } else { const l = makeLamp(); l.position.set(x, .5, pz); l.rotation.y = x > 0 ? Math.PI : 0; s.add(l); } } pz -= 13; k++; }
-    const shop = makeShop(); shop.position.set(0, 0, shopZ); s.add(shop); this.shop = shop;
+    let pz = 4; let k = 0; while (pz > -len) { for (const x of [-9.3, 9.3]) { if (pz < -118) continue; if (k % 2 === 0) { const p = makePalm(k * 7 + (x > 0 ? 1 : 2)); p.position.set(x, .5, pz); s.add(p); } else { const l = makeLamp(); l.position.set(x, .5, pz); l.rotation.y = x > 0 ? Math.PI : 0; s.add(l); this.lamps.push(l); } } pz -= 13; k++; }
+    if (shop) { const sh = makeShop(); sh.position.set(0, 0, shopZ); s.add(sh); this.shop = sh; }
     // filler houses around shop
     for (const x of [-22, 22]) { const hs = makeHouse({ w: 14, d: 12, h: 15, seed: x > 0 ? 91 : 92 }); hs.position.set(x, 0, shopZ - 2); s.add(hs); this.zzz.push(makeZzz(s, new THREE.Vector3(x, 17, shopZ + 5), x)); }
     // backdrop skyline
