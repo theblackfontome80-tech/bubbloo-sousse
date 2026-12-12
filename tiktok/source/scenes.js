@@ -1,7 +1,7 @@
 import { THREE, W, H, C, World, Char, makeCup, makeHouse, makeShop, makeZzz, makePalm, makeLamp, textSprite, glowSprite, canvasTex, mesh, kf, seg, ease, easeOut, easeBack, lerp, rng, caption, pill, moonIcon, vignette, flash, aura, bubble, endCard, star, FONT, M } from './engine.js';
 
 const V3 = (a) => new THREE.Vector3(...a);
-const clock = (g, t, from, to, dur) => { const m = Math.floor(lerp(from, to, Math.min(1, t / dur))); const hh = 23, mm = String(m).padStart(2, '0'); pill(g, `${hh}:${mm}`, W / 2, 330, { size: 50, icon: moonIcon }); };
+const clock = (g, t, from, to, dur, hh = '03') => { const m = Math.floor(lerp(from, to, Math.min(1, t / dur))); const mm = String(m).padStart(2, '0'); pill(g, `${hh}:${mm}`, W / 2, 330, { size: 50, icon: moonIcon }); };
 const punch = (t, t0, k = 1) => { const u = t - t0; if (u < 0 || u > .6) return { zoom: 1, shake: 0, fl: 0 }; return { zoom: 1 + .14 * k * Math.exp(-u * 7), shake: 26 * k * Math.exp(-u * 6), fl: .85 * Math.exp(-u * 9) }; };
 const barista = () => new Char({ shirt: '#ffffff', pants: '#1d3b45', hair: '#111', cap: C.cyan, face: 'happy', logo: false, skin: '#C98E62' });
 
@@ -36,14 +36,14 @@ function v1() {
     },
     hud(g, t) {
       vignette(g, .5);
-      if (t < P.end) clock(g, t, 47, 52, 12);
-      caption(g, 'Il est *23h47* à Sousse…', t, .3, { out: 3.1 });
-      caption(g, 'Tout le monde *dort*…', t, 3.3, { out: 6.1 });
+      if (t < P.end) clock(g, t, 12, 17, 12);
+      caption(g, 'Il est *3h* du mat…', t, .3, { out: 3.1 });
+      caption(g, 'Toute ma ville *dort*…', t, 3.3, { out: 6.1 });
       caption(g, '…sauf *moi.*', t, 6.35, { out: 8.5, size: 130 });
-      caption(g, 'Mission : *Bubbloo* avant minuit', t, 8.7, { out: 10.5 });
+      caption(g, 'Mission : *snack* de 3h', t, 8.7, { out: 10.5 });
       flash(g, punch(t, P.huss).fl);
       if (t > P.huss && t < P.end) { caption(g, 'HUSS.', t, P.huss, { y: 760, size: 230, per: 0, hi: C.yellow }); aura(g, t, P.huss + .1, W / 2, 1180); }
-      endCard(g, t, P.end);
+      endCard(g, t, P.end, 'Tag ton pote qui dort *jamais*', 'Partie 2 ?');
     }
   };
 }
@@ -86,16 +86,16 @@ function v2() {
     },
     hud(g, t) {
       vignette(g, .5);
-      if (t < P.end) pill(g, 'Samedi soir · Sousse', W / 2, 330, { size: 46, icon: moonIcon });
+      if (t < P.end) pill(g, 'Samedi soir · 2h du mat', W / 2, 330, { size: 46, icon: moonIcon });
       caption(g, 'Dans cette ville, tout le monde sort faire la *fête*…', t, .3, { out: P.whip });
       flash(g, Math.max(0, 1 - Math.abs(t - P.whip) / .18) * .9);
       caption(g, '…sauf *moi.*', t, P.whip + .15, { out: 6.9, size: 130 });
-      caption(g, 'Moi : ma *3ème* Boule & Boule de la soirée', t, 7.0, { out: P.stare - .05 });
+      caption(g, 'Moi : mon *3ème* slush de la soirée', t, 7.0, { out: P.stare - .05 });
       P.pops.forEach((tp, i) => { if (t > tp && t < P.stare) { const v = easeBack(seg(t, tp, tp + .2)); g.save(); g.translate(250 + i * 290, 1500); g.scale(v, v); g.font = `110px ${FONT}`; g.textAlign = 'center'; g.lineWidth = 20; g.lineJoin = 'round'; g.strokeStyle = '#000'; g.strokeText(`x${i + 1}`, 0, 0); g.fillStyle = C.yellow; g.fillText(`x${i + 1}`, 0, 0); g.restore(); } });
-      caption(g, 'Eux en voyant mon *gobelet* :', t, P.stare + .05, { out: P.aura - .05 });
+      caption(g, 'Eux en voyant mon *slush* :', t, P.stare + .05, { out: P.aura - .05 });
       flash(g, punch(t, P.aura, .8).fl * .8);
       if (t > P.aura && t < P.end) { caption(g, 'La vraie *soirée*.', t, P.aura, { per: .05, size: 120 }); aura(g, t, P.aura + .1, W / 2, 1300); }
-      endCard(g, t, P.end);
+      endCard(g, t, P.end, 'Tag ton pote qui sort *sans toi*', 'Les vrais savent.');
     }
   };
 }
@@ -117,7 +117,7 @@ function v3() {
   mesh(new THREE.BoxGeometry(7.1, .6, 8), new THREE.MeshLambertMaterial({ color: C.cyan }), -6, 2.6, .2, R);
   mesh(new THREE.BoxGeometry(4, .8, 2.2), new THREE.MeshLambertMaterial({ color: '#fff' }), -6, 2.8, -6.3, R);
   mesh(new THREE.BoxGeometry(3, 3, 3), new THREE.MeshLambertMaterial({ color: '#5a3d2b' }), 0, 1.5, -6, R);
-  const alarm = canvasTex(256, 128, (g) => { g.fillStyle = '#111'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff2a2a'; g.font = '92px Luckiest'; g.textAlign = 'center'; g.fillText('23:58', 128, 104); });
+  const alarm = canvasTex(256, 128, (g) => { g.fillStyle = '#111'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#ff2a2a'; g.font = '92px Luckiest'; g.textAlign = 'center'; g.fillText('02:58', 128, 104); });
   mesh(new THREE.BoxGeometry(2.4, 1.2, 1), [M.road, M.road, M.road, M.road, new THREE.MeshBasicMaterial({ map: alarm }), M.road], 0, 3.6, -5.5, R);
   const lampL = new THREE.PointLight('#8fa0ff', 60, 40, 1); lampL.position.set(4, 10, 4); R.add(lampL);
   const redL = new THREE.PointLight('#ff3030', 25, 10, 1); redL.position.set(0, 4.5, -4); R.add(redL);
@@ -164,11 +164,11 @@ function v3() {
       vignette(g, .45);
       if (t < P.end) {
         g.save(); g.fillStyle = 'rgba(10,14,40,.75)'; g.beginPath(); g.roundRect(W / 2 - 330, 270, 660, 190, 36); g.fill();
-        g.textAlign = 'center'; g.fillStyle = C.yellow; g.font = `44px ${FONT}`; g.fillText('SPEEDRUN · LIT → BUBBLOO', W / 2, 330);
+        g.textAlign = 'center'; g.fillStyle = C.yellow; g.font = `44px ${FONT}`; g.fillText('SPEEDRUN · LIT → ÉPICERIE', W / 2, 330);
         const el = Math.max(0, Math.min(t, P.wr) - P.wake); const ss = Math.floor(el), cs = Math.floor((el - ss) * 100);
         g.font = '96px Luckiest'; g.fillStyle = t > P.wr ? '#3be38a' : '#fff'; g.fillText(`00:${String(ss).padStart(2, '0')}.${String(cs).padStart(2, '0')}`, W / 2, 432); g.restore();
       }
-      caption(g, '23h58. Bubbloo ferme à *minuit.*', t, .2, { out: P.cut, y: 620 });
+      caption(g, '02h58. L\'épicerie ferme à *3h.*', t, .2, { out: P.cut, y: 620 });
       flash(g, Math.max(0, 1 - Math.abs(t - P.cut) / .15));
       caption(g, 'Mode *obby* activé', t, P.cut + .2, { out: 5.4, y: 620 });
       if (t > 5.4 && t < 6.6) pill(g, 'CHECKPOINT ✓', W / 2, 620, { size: 60, bg: '#22b35a' });
@@ -177,12 +177,12 @@ function v3() {
       if (t > P.wr && t < P.pop + .6) {
         const v = easeBack(seg(t, P.wr, P.wr + .3)); g.save(); g.translate(W / 2, 760); g.scale(v, v); g.rotate(-.05);
         g.fillStyle = C.yellow; g.strokeStyle = '#000'; g.lineWidth = 10; g.beginPath(); g.roundRect(-440, -110, 880, 220, 40); g.fill(); g.stroke();
-        g.fillStyle = '#000'; g.textAlign = 'center'; g.font = `96px ${FONT}`; g.fillText('NOUVEAU RECORD', 0, 0); g.font = `56px ${FONT}`; g.fillText('23:59:58 · juste à temps', 0, 70); g.restore();
+        g.fillStyle = '#000'; g.textAlign = 'center'; g.font = `96px ${FONT}`; g.fillText('NOUVEAU RECORD', 0, 0); g.font = `56px ${FONT}`; g.fillText('02:59:58 · juste à temps', 0, 70); g.restore();
         const u = t - P.wr; confetti.forEach(c => { g.fillStyle = c[4]; g.save(); g.translate(c[0] + Math.sin(u * 3 + c[3]) * 40, c[1] + u * 900); g.rotate(u * 5 + c[3]); g.fillRect(-c[2], -c[2] / 2, c[2] * 2, c[2]); g.restore(); });
       }
       flash(g, punch(t, P.aura, .9).fl);
       if (t > P.aura && t < P.end) { caption(g, 'GG.', t, P.aura, { y: 760, size: 230, per: 0 }); aura(g, t, P.aura + .1, W / 2, 1200, '+1000 AURA'); }
-      endCard(g, t, P.end);
+      endCard(g, t, P.end, 'Ton record à *battre*', 'Abonne-toi pour la partie 2');
     }
   };
 }
@@ -219,7 +219,7 @@ function v4() {
   const hero = new Char({ face: 'cool' }); hero.g.position.set(heroSeat[0], 0, heroSeat[1] + 3.4); hero.g.rotation.y = Math.PI; s.add(hero.g);
   const cup = makeCup('taro'); hero.hold(cup);
   const deskCups = ['milk', 'fruit', 'mojito', 'frappe', 'berry', 'lotus'].map((k, i) => { const c = makeCup(k, .7); c.position.set(heroSeat[0] - 2.6 + i * 1.05, 4.3, heroSeat[1] - .6); c.scale.setScalar(0); s.add(c); return c; });
-  const items = ['Milk Tea', 'Fruit Tea', 'Mojito', 'Frappé', 'Boule & Boule', 'Dalgona'];
+  const items = ['Réviser les maths', 'Réviser la physique', 'Scroller TikTok', 'Jouer jusqu\'à 4h', 'Manger des chips', 'Fixer le plafond']; const bad = [1, 1, 0, 0, 0, 0];
   const P = { sauf: 3.7, card: 6.2, tick0: 6.9, td: .5, stamp: 10.3, out: 11.9, end: 12.9 };
   return {
     dur: 15.3, world: w,
@@ -243,20 +243,20 @@ function v4() {
       if (t < P.end) pill(g, '23:40 · veille du bac blanc', W / 2, 330, { size: 44, icon: moonIcon });
       caption(g, 'Toute ma ville révise pour le *bac*…', t, .3, { out: P.sauf - .05 });
       caption(g, '…sauf *moi.*', t, P.sauf + .1, { out: P.card - .05, size: 130 });
-      caption(g, 'Moi, je révise *la carte* :', t, P.card + .05, { out: P.out, y: 560 });
+      caption(g, 'Mon programme de *révisions* :', t, P.card + .05, { out: P.out, y: 560 });
       if (t > P.card + .2 && t < P.out + .5) {
         const v = easeOut(seg(t, P.card + .2, P.card + .6)) - easeOut(seg(t, P.out, P.out + .4)); g.save(); g.translate(0, (1 - v) * 1200);
         g.fillStyle = '#fffdf6'; g.strokeStyle = '#111'; g.lineWidth = 8; g.beginPath(); g.roundRect(110, 760, 860, 860, 40); g.fill(); g.stroke();
         g.strokeStyle = 'rgba(80,140,220,.35)'; g.lineWidth = 3; for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(130, 900 + i * 110); g.lineTo(950, 900 + i * 110); g.stroke(); }
         g.strokeStyle = 'rgba(220,60,60,.5)'; g.beginPath(); g.moveTo(230, 770); g.lineTo(230, 1610); g.stroke();
         g.fillStyle = C.navy; g.font = `64px ${FONT}`; g.textAlign = 'left'; g.fillText('Programme du soir', 260, 860);
-        items.forEach((it, i) => { const ti = P.tick0 + i * P.td; g.fillStyle = '#222'; g.font = `62px ${FONT}`; g.fillText(it, 260, 975 + i * 110); const u = seg(t, ti, ti + .2); if (u > 0) { g.strokeStyle = '#1aa34a'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(150, 955 + i * 110); g.lineTo(150 + 22 * Math.min(1, u * 2), 955 + i * 110 + 22 * Math.min(1, u * 2)); if (u > .5) g.lineTo(172 + 40 * (u - .5) * 2, 977 + i * 110 - 50 * (u - .5) * 2); g.stroke(); } });
-        if (t > P.stamp) { const sv = seg(t, P.stamp, P.stamp + .18); const sc = lerp(3, 1, easeOut(sv)); g.save(); g.translate(760, 1440); g.rotate(-.25); g.scale(sc, sc); g.globalAlpha = Math.min(1, sv * 3); g.strokeStyle = '#e02424'; g.lineWidth = 14; g.beginPath(); g.roundRect(-190, -95, 380, 190, 30); g.stroke(); g.fillStyle = '#e02424'; g.textAlign = 'center'; g.font = '130px Luckiest'; g.fillText('20/20', 0, 50); g.restore(); }
+        items.forEach((it, i) => { const ti = P.tick0 + i * P.td; g.fillStyle = '#222'; g.font = `62px ${FONT}`; g.fillText(it, 260, 975 + i * 110); const u = seg(t, ti, ti + .2); if (u > 0 && bad[i]) { g.strokeStyle = '#e02424'; g.lineWidth = 16; g.lineCap = 'round'; const k = Math.min(1, u * 2), k2 = Math.max(0, u * 2 - 1); g.beginPath(); g.moveTo(140, 935 + i * 110); g.lineTo(140 + 50 * k, 935 + i * 110 + 50 * k); if (k2) { g.moveTo(190, 935 + i * 110); g.lineTo(190 - 50 * k2, 935 + i * 110 + 50 * k2); } g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(255, 955 + i * 110); g.lineTo(255 + 600 * u, 955 + i * 110); g.stroke(); } else if (u > 0) { g.strokeStyle = '#1aa34a'; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); g.moveTo(150, 955 + i * 110); g.lineTo(150 + 22 * Math.min(1, u * 2), 955 + i * 110 + 22 * Math.min(1, u * 2)); if (u > .5) g.lineTo(172 + 40 * (u - .5) * 2, 977 + i * 110 - 50 * (u - .5) * 2); g.stroke(); } });
+        if (t > P.stamp) { const sv = seg(t, P.stamp, P.stamp + .18); const sc = lerp(3, 1, easeOut(sv)); g.save(); g.translate(760, 1440); g.rotate(-.25); g.scale(sc, sc); g.globalAlpha = Math.min(1, sv * 3); g.strokeStyle = '#e02424'; g.lineWidth = 14; g.beginPath(); g.roundRect(-190, -95, 380, 190, 30); g.stroke(); g.fillStyle = '#e02424'; g.textAlign = 'center'; g.font = '130px Luckiest'; g.fillText('0/20', 0, 50); g.restore(); }
         g.restore();
       }
       flash(g, punch(t, P.stamp, .9).fl * .5, '255,80,80');
-      if (t > P.out && t < P.end) aura(g, t, P.out, W / 2, 1250, 'MENTION TRÈS BIEN');
-      endCard(g, t, P.end);
+      if (t > P.out && t < P.end) aura(g, t, P.out, W / 2, 1250, 'ZÉRO STRESS');
+      endCard(g, t, P.end, 'Tag ton pote qui *révise* jamais', 'Bac 2027 on arrive');
     }
   };
 }
@@ -314,15 +314,15 @@ function v5() {
     },
     hud(g, t) {
       vignette(g, .5);
-      if (t < P.end) pill(g, `23:${String(Math.floor(lerp(44, 55, t / P.end))).padStart(2, '0')} · Khzema-Est`, W / 2, 330, { size: 44, icon: moonIcon });
-      caption(g, 'Tout *Khzema* dort…', t, .3, { out: P.find - .05 });
+      if (t < P.end) pill(g, `02:${String(Math.floor(lerp(44, 55, t / P.end))).padStart(2, '0')} · ma ville`, W / 2, 330, { size: 44, icon: moonIcon });
+      caption(g, 'Toute ma *ville* dort…', t, .3, { out: P.find - .05 });
       caption(g, '…sauf *moi*', t, P.find + .1, { out: P.shopOn - .05, size: 130 });
-      caption(g, '…et *Bubbloo.*', t, P.shopOn + .2, { out: P.path - .05, size: 130 });
-      caption(g, 'Rendez-vous avant *minuit.*', t, P.path + .1, { out: P.walkEnd });
+      caption(g, '…et *l\'épicier.*', t, P.shopOn + .2, { out: P.path - .05, size: 130 });
+      caption(g, 'Rendez-vous à *3h* pile.', t, P.path + .1, { out: P.walkEnd });
       flash(g, punch(t, P.cheers, .8).fl * .7);
       if (t > P.walkEnd && t < P.end) caption(g, 'Les deux derniers *éveillés.*', t, P.walkEnd + .1, { size: 110 });
       if (t > P.cheers && t < P.end) aura(g, t, P.cheers + .05, W / 2, 1300, '+2000 AURA');
-      endCard(g, t, P.end);
+      endCard(g, t, P.end, 'Tag ton pote de *3h du mat*', 'Partie 2 ?');
     }
   };
 }

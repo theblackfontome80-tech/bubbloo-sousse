@@ -81,7 +81,7 @@ export class Char {
     const mkLeg = x => { const p = new THREE.Group(); p.position.set(x, 2, 0); mesh(box(.98, 1.7, 1), P, 0, -.85, 0, p); mesh(box(1.02, .34, 1.12), SH, 0, -1.83, .05, p); this.body.add(p); return p; };
     this.legL = mkLeg(-.5); this.legR = mkLeg(.5);
     const torsoMats = [S, S, S, S, S, S];
-    if (logo) torsoMats[4] = lam('#fff', { map: canvasTex(256, 256, (g) => { g.fillStyle = shirt; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 200, 256, 56); g.fillStyle = '#fff'; g.font = '84px Lilita'; g.textAlign = 'center'; g.fillText('B', 128, 150); g.strokeStyle = '#fff'; g.lineWidth = 8; g.beginPath(); g.arc(128, 122, 62, 0, 7); g.stroke(); }) });
+    if (logo) torsoMats[4] = lam('#fff', { map: canvasTex(256, 256, (g) => { g.fillStyle = shirt; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 200, 256, 56); g.fillStyle = '#FFC83D'; g.strokeStyle = '#1a1a1a'; g.lineWidth = 6; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 26 : 62; g.lineTo(128 + Math.cos(a) * r, 122 + Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); }) });
     this.torso = mesh(box(2, 2, 1), torsoMats, 0, 3, 0, this.body);
     const mkArm = x => { const p = new THREE.Group(); p.position.set(x, 3.85, 0); mesh(box(.96, 1.2, .96), S, 0, -.5, 0, p); mesh(box(.9, .8, .9), K, 0, -1.5, 0, p); const hand = new THREE.Group(); hand.position.set(0, -1.9, 0); p.add(hand); p.hand = hand; this.body.add(p); return p; };
     this.armL = mkArm(-1.5); this.armR = mkArm(1.5);
@@ -116,7 +116,7 @@ export function makeCup(kind = 'milk', s = 1) {
     c.fillStyle = col; c.fillRect(0, 0, 512, 256);
     c.fillStyle = '#1b0f08'; for (let i = 0; i < 70; i++) { c.beginPath(); c.arc((i * 37) % 512, 200 + ((i * 13) % 50), 13, 0, 7); c.fill(); }
     c.fillStyle = '#fff'; c.fillRect(0, 70, 512, 70);
-    c.fillStyle = C.cyan; c.font = '60px Lilita'; c.textAlign = 'center'; c.fillText('BUBBLOO', 128, 128); c.fillText('BUBBLOO', 384, 128);
+    c.fillStyle = '#ff4d8d'; for (let i = 0; i < 16; i++) { c.beginPath(); c.moveTo(i * 32, 140); c.lineTo(i * 32 + 16, 70); c.lineTo(i * 32 + 32, 140); c.fill(); }
   });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(.5, .4, 1.3, 20), lam('#fff', { map: tex })); body.castShadow = true; g.add(body);
   const lid = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), kind === 'frappe' || kind === 'lotus' ? lam('#fff8ee') : lam('#e9f6ff', { transparent: true, opacity: .55 }));
@@ -182,7 +182,7 @@ export function makeHouse({ w = 12, d = 10, h = 12, seed = 1, lit = false, party
 }
 
 // sign texture
-export function signTex(text = 'BUBBLOO', bg = C.cyan) {
+export function signTex(text = 'ÉPICERIE', bg = '#22a95e') {
   return canvasTex(1024, 256, (g, w, h) => {
     g.fillStyle = bg; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 60); g.fill();
     g.strokeStyle = '#fff'; g.lineWidth = 10; g.beginPath(); g.roundRect(24, 24, w - 48, h - 48, 48); g.stroke();
@@ -193,27 +193,27 @@ export function signTex(text = 'BUBBLOO', bg = C.cyan) {
 export function makeShop() {
   mats(); const g = new THREE.Group(); const w = 18, d = 12, h = 11;
   mesh(box(w, h, d), M.wall, 0, h / 2, 0, g);
-  mesh(box(w + .4, .8, d + .4), lam(C.cyan), 0, h + .4, 0, g);
+  mesh(box(w + .4, .8, d + .4), lam('#22a95e'), 0, h + .4, 0, g);
   // interior window
   const inner = canvasTex(1024, 512, (c, W2, H2) => {
     const gr = c.createLinearGradient(0, 0, 0, H2); gr.addColorStop(0, '#FFF1D0'); gr.addColorStop(1, '#FFC87A'); c.fillStyle = gr; c.fillRect(0, 0, W2, H2);
     c.fillStyle = '#2A2391'; c.fillRect(60, 60, 260, 150); c.fillRect(380, 60, 260, 150); c.fillRect(700, 60, 260, 150);
     c.fillStyle = '#fff'; c.font = '44px Lilita'; c.textAlign = 'center';
-    c.fillText('MILK TEA', 190, 120); c.fillText('MOJITO', 510, 120); c.fillText('FRAPPÉ', 830, 120);
-    c.font = '30px Lilita'; c.fillText('BOULE & BOULE', 190, 170); c.fillText('FRUIT TEA', 510, 170); c.fillText('DALGONA', 830, 170);
+    c.fillText('CHIPS', 190, 120); c.fillText('SODA', 510, 120); c.fillText('BONBONS', 830, 120);
+    c.font = '30px Lilita'; c.fillText('GLACES', 190, 170); c.fillText('NOUILLES', 510, 170); c.fillText('OUVERT LA NUIT', 830, 170);
     const cols = ['#C8946A', '#F28C38', '#8FD16A', '#D94A7B', '#7B4A2E', '#A989D8'];
     for (let i = 0; i < 12; i++) { c.fillStyle = cols[i % 6]; c.beginPath(); c.roundRect(70 + i * 76, 250, 50, 72, 10); c.fill(); c.fillStyle = '#fff'; c.fillRect(70 + i * 76, 268, 50, 14); }
-    c.fillStyle = C.cyan; c.fillRect(0, 360, W2, 152); c.fillStyle = '#0e8f9c'; c.fillRect(0, 360, W2, 16);
+    c.fillStyle = '#22a95e'; c.fillRect(0, 360, W2, 152); c.fillStyle = '#17803f'; c.fillRect(0, 360, W2, 16);
   });
   const glass = mesh(box(13, 6, .2), basic('#fff', { map: inner }), 0, 3.6, d / 2 + .05, g);
   // frame
   for (const x of [-6.6, 0, 6.6]) mesh(box(.35, 6.4, .4), lam('#1d3b45'), x, 3.6, d / 2 + .15, g);
   mesh(box(13.6, .35, .4), lam('#1d3b45'), 0, 6.75, d / 2 + .15, g);
   // awning stripes
-  const aw = canvasTex(512, 64, (c) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#fff' : C.cyan; c.fillRect(i * 32, 0, 32, 64); } });
+  const aw = canvasTex(512, 64, (c) => { for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#fff' : '#22a95e'; c.fillRect(i * 32, 0, 32, 64); } });
   const awning = mesh(box(15, .3, 3.2), lam('#fff', { map: aw }), 0, 7.6, d / 2 + 1.5, g); awning.rotation.x = .35;
   const sign = mesh(box(13, 3.2, .5), [M.wall, M.wall, M.wall, M.wall, basic('#fff', { map: signTex() }), M.wall], 0, 9.6, d / 2 + .3, g);
-  const sg = glowSprite('60,220,240', 26, .55); sg.position.set(0, 9.6, d / 2 + 1.5); g.add(sg);
+  const sg = glowSprite('80,240,140', 26, .55); sg.position.set(0, 9.6, d / 2 + 1.5); g.add(sg);
   const wg = glowSprite('255,190,110', 22, .5); wg.position.set(0, 3.5, d / 2 + 2); g.add(wg);
   const big = makeCup('milk', 3.2); big.position.set(0, h + 2.9, 0); g.add(big);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(14, 32), new THREE.MeshBasicMaterial({ map: glowTex('255,190,110'), transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -349,20 +349,18 @@ export function bubble(g, text, x, y, { size = 50, t = 1 } = {}) {
 let logoImg = null;
 export async function loadAssets() {
   await document.fonts.load(`100px ${FONT}`); await document.fonts.load('100px Luckiest');
-  logoImg = new Image(); logoImg.src = 'logo.svg'; await logoImg.decode();
 }
-export function endCard(g, t, t0) {
+export function endCard(g, t, t0, big = 'Tag ton pote qui dort *jamais*', small = 'Partie 2 ?') {
   const u = t - t0; if (u < 0) return;
-  const a = seg(u, 0, .35); g.save();
+  g.save();
   const r = Math.hypot(W, H) * easeOut(seg(u, 0, .45));
   g.beginPath(); g.arc(W / 2, H * .45, r, 0, 7); g.clip();
-  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#22C7D6'); gr.addColorStop(1, '#0E7F8C'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 26; i++) { const ph = (u * .25 + i * .137) % 1; g.fillStyle = `rgba(15,42,51,${.18 + (i % 3) * .06})`; g.beginPath(); g.arc((i * 193) % W, H - ph * (H + 200), 18 + (i % 5) * 9, 0, 7); g.fill(); }
-  const ls = easeBack(seg(u, .2, .7)) * 560; g.save(); g.translate(W / 2, 720); g.rotate(Math.sin(u * 2) * .05); g.drawImage(logoImg, -ls / 2, -ls / 2, ls, ls); g.restore();
-  g.textAlign = 'center'; g.lineJoin = 'round';
-  const line = (txt, y, size, d, col = '#fff', st = '#0F2A33') => { const v = easeBack(seg(u, d, d + .3)); if (v <= 0) return; g.save(); g.translate(W / 2, y); g.scale(v, v); g.font = `${size}px ${FONT}`; g.lineWidth = size * .18; g.strokeStyle = st; g.strokeText(txt, 0, 0); g.fillStyle = col; g.fillText(txt, 0, 0); g.restore(); };
-  line('@bubbloo.sousse', 1140, 92, .45, C.yellow);
-  line('Khzema-Est · rue des Palmiers', 1260, 62, .6);
-  line('Ouvert jusqu\'à minuit (mar. – ven.)', 1350, 54, .75);
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0b1040'); gr.addColorStop(1, '#3a1f6e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { g.globalAlpha = .4 + .6 * Math.abs(Math.sin(u * 3 + i)); g.fillStyle = '#fff'; star(g, (i * 193) % W, (i * 331) % H, 4 + (i % 4) * 3, i); }
+  g.globalAlpha = 1;
+  const zs = easeBack(seg(u, .15, .5)); g.save(); g.translate(W / 2, 640); g.scale(zs, zs); g.rotate(Math.sin(u * 3) * .06);
+  g.font = '260px Luckiest'; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 30; g.strokeStyle = '#000'; g.strokeText('Zzz', 0, 0); g.fillStyle = '#cfe3ff'; g.fillText('Zzz', 0, 0); g.restore();
+  caption(g, big, t, t0 + .35, { y: 1000, size: 110 });
+  caption(g, small, t, t0 + .9, { y: 1340, size: 90, color: C.yellow });
   g.restore();
 }
